@@ -192,7 +192,7 @@ describe('Discord', function () {
       const Key = require('@fabric/core/types/key');
       const Identity = require('@fabric/core/types/identity');
       const Delegation = require('@fabric/core/types/delegation');
-      const { PASSPORT_VERSION, createChallenge, verifyAssertion } = require('@fabric/core/functions/passport');
+      const { PASSPORT_VERSION, createChallenge, verifyAssertion } = require('@fabric/core/types/passport');
       const { fabricIdentityIdFromPubkeyHex } = require('@fabric/core/functions/fabricIdentitySchnorr');
       assert.strictEqual(typeof Actor, 'function');
       assert.ok(Discord.prototype instanceof Service);
