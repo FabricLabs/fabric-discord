@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert');
+const { once } = require('events');
 const { PassThrough } = require('stream');
 const Discord = require('../services/discord');
 const {
@@ -102,7 +103,7 @@ describe('voiceReceive', function () {
     });
   });
 
-  it('keeps a shared opus source until the last decoder closes', function (done) {
+  it('releases each decoder listener and keeps a shared opus source until the last decoder closes', async function () {
     const opus = new PassThrough();
     let released = 0;
     const destroy = opus.destroy.bind(opus);
@@ -118,25 +119,22 @@ describe('voiceReceive', function () {
     };
     const voice = { EndBehaviorType: { AfterSilence: 'silence' } };
     const prism = { opus: { Decoder } };
+    const sourceBaseline = opus.listenerCount('error');
     const first = subscribeVoiceReceive(connection, 'u1', { voice, prism });
-    const second = subscribeVoiceReceive(connection, 'u1', { voice, prism });
+    const sharedBaseline = opus.listenerCount('error');
+    for (let i = 0; i < 3; i++) {
+      const temporary = subscribeVoiceReceive(connection, 'u1', { voice, prism });
+      const closed = once(temporary, 'close');
+      temporary.destroy();
+      await closed;
+      assert.strictEqual(opus.listenerCount('error'), sharedBaseline);
+      assert.strictEqual(released, 0);
+    }
+    const closed = once(first, 'close');
     first.destroy();
-    setImmediate(() => {
-      try {
-        assert.strictEqual(released, 0);
-        second.destroy();
-        setImmediate(() => {
-          try {
-            assert.strictEqual(released, 1);
-            done();
-          } catch (error) {
-            done(error);
-          }
-        });
-      } catch (error) {
-        done(error);
-      }
-    });
+    await closed;
+    assert.strictEqual(opus.listenerCount('error'), sourceBaseline);
+    assert.strictEqual(released, 1);
   });
 
   it('forwards an opus error to the decoder and releases the source', function (done) {
