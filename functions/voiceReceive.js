@@ -102,10 +102,12 @@ function subscribeVoiceReceive (connection, userId, deps = {}) {
     sourceDecoders.set(opus, decoders);
   }
   decoders.add(decoder);
-  opus.on('error', (error) => {
+  const onOpusError = (error) => {
     if (!decoder.destroyed) decoder.destroy(error);
-  });
+  };
+  opus.on('error', onOpusError);
   const release = () => {
+    opus.removeListener('error', onOpusError);
     const open = sourceDecoders.get(opus);
     if (open) open.delete(decoder);
     if (open && open.size > 0) return;

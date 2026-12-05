@@ -340,6 +340,28 @@ describe('Discord', function () {
       }
     });
 
+    it('handles guild text commands with a named MessageContent intent', async function () {
+      const { ChannelType } = require('discord.js');
+      const discord = new Discord({ intents: ['Guilds', 'GuildMessages', 'MessageContent'] });
+      const replies = [];
+      try {
+        await discord._handleClientMessage({
+          author: { bot: false, id: 'u1', username: 'pilot' },
+          channel: {
+            id: 'c1',
+            type: ChannelType.GuildText,
+            send: async (message) => replies.push(message)
+          },
+          id: 'm-ping',
+          content: '!ping'
+        });
+        assert.match(replies[0], /^Pong!/);
+      } finally {
+        discord._clearCatalogCommitTimer();
+        await discord.client.destroy();
+      }
+    });
+
     it('exposes catalog / voice snapshot APIs for downstream HTTP', async function () {
       const discord = new Discord({
         autoCommands: false,

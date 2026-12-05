@@ -556,7 +556,7 @@ class Discord extends Service {
     // Guild text is empty unless MessageContent is enabled. The default intent
     // list stays non-privileged, so these commands run in DMs and only in
     // guilds when that intent was asked for.
-    const intents = Array.isArray(this.settings.intents) ? this.settings.intents : [];
+    const intents = intentsFrom(this.settings.intents);
     const channelType = message.channel && message.channel.type;
     const guildMessage = message.guildId != null
       || channelType === ChannelType.GuildText
