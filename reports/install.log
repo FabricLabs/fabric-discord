@@ -1,11 +1,16 @@
 $ npm i --allow-git=all
 
-added 223 packages, and audited 224 packages in 10s
+added 223 packages, and audited 224 packages in 15s
 
 50 packages are looking for funding
   run `npm fund` for details
 
-found 0 vulnerabilities
+1 low severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
 npm warn install-scripts 3 packages had install scripts blocked because they are not covered by allowScripts:
 npm warn install-scripts   @fabric/core@0.1.0 (install: node scripts/install-native.js)
 npm warn install-scripts   zeromq@6.8.0 (install: node ./script/install.js)
