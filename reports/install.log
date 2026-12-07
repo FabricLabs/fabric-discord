@@ -1,14 +1,17 @@
 $ npm i --allow-git=all
 
-added 223 packages, and audited 224 packages in 15s
+added 223 packages, and audited 224 packages in 11s
 
 50 packages are looking for funding
   run `npm fund` for details
 
-1 low severity vulnerability
+4 low severity vulnerabilities
 
-To address all issues, run:
+To address issues that do not require attention, run:
   npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
 
 Run `npm audit` for details.
 npm warn install-scripts 3 packages had install scripts blocked because they are not covered by allowScripts:
